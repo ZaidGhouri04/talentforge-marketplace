@@ -1,147 +1,211 @@
-# ⚡ TalentForge — University Talent Marketplace
+# TalentForge
 
-A full-stack PHP/MySQL talent marketplace and AI-powered portfolio builder for students.
-Think LinkedIn × Fiverr, exclusively for your campus.
+A peer-to-peer student talent marketplace where university students can showcase their skills, connect with peers, and generate AI-powered resumes — built with PHP, MySQL, and Groq AI.
 
 ---
 
-## 📁 Project Structure
+##  Features
+
+- **Student Profiles** — Full name, university, bio, avatar upload, skills, and projects
+- **Explore / Marketplace** — Browse and search students by skill or keyword
+- **Peer Messaging** — Real-time inbox with unread badge counts and conversation threads
+- **AI Resume Generator** — One-click resume generation powered by Groq AI (LLaMA 3.3)
+- **Project Portfolio** — Add projects with GitHub links and AI-generated resume bullet points
+- **Print / Save PDF** — Export generated resume as a clean printable PDF
+- **Green + White Theme** — Fiverr-inspired clean UI with green accents
+
+---
+
+##  Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Backend | PHP 8+ |
+| Database | MySQL / MariaDB |
+| Frontend | HTML5, CSS3, Vanilla JS |
+| AI | Groq API (LLaMA 3.3 70B) |
+| Fonts | Inter + Space Grotesk (Google Fonts) |
+| Server | Apache / XAMPP / WAMP |
+
+---
+
+##  Project Structure
 
 ```
 talentforge/
-├── index.php                  ← Root redirect
-├── setup.sql                  ← Run once to create DB + seed data
-├── includes/
-│   ├── db.php                 ← PDO connection, session helpers, auth utilities
-│   ├── header.php             ← Shared HTML header + navbar
-│   └── footer.php             ← Shared HTML footer
-├── pages/
-│   ├── register.php           ← Sign-up (password_hash bcrypt)
-│   ├── login.php              ← Sign-in (password_verify)
-│   ├── logout.php             ← Session destroy
-│   ├── edit_profile.php       ← Manage bio, skills, projects
-│   ├── profile.php            ← Public profile + AI resume generator
-│   ├── explore.php            ← Marketplace search + skill filters
-│   ├── messages.php           ← Peer-to-peer chat inbox + thread
-│   └── inbox.php              ← Redirect alias for messages
 ├── api/
-│   └── generate_resume.php    ← Gemini API cURL → resume HTML JSON endpoint
-└── assets/
-    ├── css/style.css          ← Full design system (dark theme)
-    └── js/main.js             ← Vanilla JS enhancements
+│   └── generate_resume.php     ← Groq AI resume generation endpoint
+├── assets/
+│   └── css/
+│   |    └── style.css           ← Global design system & theme
+|   |__ js/
+|        |__      
+|            main.js  
+├── includes/
+│   ├── db.php                  ← Database connection & helper functions
+│   ├── header.php              ← Global HTML head + navbar
+│   └── footer.php              ← Global footer
+├── pages/
+│   ├── explore.php             ← Student marketplace / search
+│   ├── profile.php             ← Public student profile view
+│   ├── edit_profile.php        ← Edit personal info, skills, projects
+│   ├── messages.php            ← Peer-to-peer messaging / inbox
+│   ├── login.php               ← Login page
+│   ├── register.php            ← Registration page
+│   └── logout.php              ← Logout handler
+|   |__ inbox.php               <- This script verifies that the user is securely logged in and immediately redirects them to the main messages page.
+├── uploads/
+│   └── avatars/                ← User uploaded profile pictures
+└── README.md
+|__ index.php                   ← The main public landing page for browsing categories and searching services.
+|__ services.php                ← Displays matching freelancers and prompts visitors to log in for full access.
+|__ talentforge.sql             ← Creates the database tables and inserts the initial demo data.
+
 ```
 
 ---
 
-## 🚀 Setup Instructions
+##  Installation & Setup
 
-### 1. Prerequisites
-- **XAMPP** (Apache + MySQL + PHP 8.1+)
-- A **Google Gemini API key** (free at https://aistudio.google.com/app/apikey)
+### Requirements
+- PHP 8.0+
+- MySQL 5.7+ or MariaDB
+- Apache (XAMPP / WAMP / Laragon recommended)
+- cURL enabled in PHP
 
-### 2. Install
-
+### Step 1 — Clone / Download
 ```bash
-# Copy the entire talentforge/ folder into your XAMPP htdocs
-cp -r talentforge/ C:/xampp/htdocs/talentforge      # Windows
-cp -r talentforge/ /Applications/XAMPP/htdocs/talentforge  # macOS
+git clone https://github.com/yourusername/talentforge.git
 ```
+Or extract the ZIP into your server's `htdocs` or `www` folder.
 
-### 3. Create the Database
-
-Open **phpMyAdmin** → SQL tab → paste and run `setup.sql`.
-
-OR run from terminal:
-```bash
-mysql -u root -p < setup.sql
-```
-
-### 4. Configure
-
-Open `includes/db.php` and update:
-
-```php
-define('DB_PASS',        '');                    // your MySQL root password
-define('Grok_API_KEY', 'YOUR_KEY_HERE');        // paste your Grok API key
-define('BASE_URL',       'http://localhost/talentforge'); // adjust if needed
-```
-
-### 5. Start
-
-Visit: **http://localhost/talentforge**
-
-Demo credentials (created by seed data):
-| Email | Password |
-|---|---|
-| alice@university.edu | password123 |
-| bob@university.edu   | password123 |
-
----
-
-## 🔑 Feature Walkthrough
-
-### Authentication
-- **Register**: `pages/register.php` — bcrypt password hashing (`cost=12`), duplicate email prevention
-- **Login**: `pages/login.php` — `password_verify()`, session regeneration to prevent fixation
-- **Logout**: `pages/logout.php` — full session destroy + cookie expiry
-
-### Profile Management (`pages/edit_profile.php`)
-- Update bio, full name, university
-- Add/remove skills (prevents duplicates)
-- Add/edit/delete projects (title + detailed description + URL)
-
-### Marketplace (`pages/explore.php`)
-- Live search across name, university, bio, AND skills
-- Trending skill chips for one-click filter
-- Student cards with skill tags, quick message button
-
-### Messaging (`pages/messages.php`)
-- Inbox sidebar with all conversation threads
-- Unread message badge on navbar + in sidebar
-- Messages auto-marked as read when thread opens
-- `Ctrl+Enter` to submit message
-
-### AI Resume Generator (`api/generate_resume.php`)
-1. Click "✨ Generate AI Resume" on your own profile
-2. PHP fetches all your data from MySQL
-3. For each project, a cURL POST is sent to the Grok API with an engineered prompt
-4. Grock returns 2 professional bullet points per project
-5. Bullets are **cached** in `projects.AIBullets` (no re-charging API quota on repeat views)
-6. A clean print-ready HTML resume is built and shown in a modal
-7. Click "Print / Save as PDF" → `window.print()` → browser PDF save dialog
-
----
-
-## 🔒 Security Notes
-
-| Threat | Mitigation |
-|---|---|
-| SQL Injection | PDO prepared statements everywhere |
-| XSS | `htmlspecialchars()` (the `h()` helper) on all output |
-| CSRF | Redirect-After-Post pattern; add CSRF tokens for production |
-| Session Fixation | `session_regenerate_id(true)` on login |
-| Password Storage | bcrypt via `password_hash(BCRYPT, cost=12)` |
-| Unauthorized Resume | Server validates `student_id === session student_id` |
-| Cookie Security | `httponly=true`, `samesite=Lax` |
-
----
-
-## 📐 Database Schema
-
+### Step 2 — Database Setup
+1. Open **phpMyAdmin** or any MySQL client
+2. Create a new database:
 ```sql
-users    (StudentID, FullName, Email, PasswordHash, University, Bio, AvatarURL, CreatedAt, UpdatedAt)
-skills   (SkillID, StudentID[FK], SkillName)
-projects (ProjectID, StudentID[FK], Title, Description, ProjectURL, AIBullets, AIGeneratedAt, CreatedAt)
-messages (MessageID, SenderID[FK], ReceiverID[FK], Content, IsRead, CreatedAt)
+CREATE DATABASE talentforge;
+```
+3. Import the SQL schema file:
+```bash
+mysql -u root -p talentforge < database.sql
+```
+
+### Step 3 — Configure the App
+Open `includes/db.php` and update your credentials:
+```php
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'talentforge');
+define('DB_USER', 'root');
+define('DB_PASS', '');
+define('BASE_URL', 'http://localhost/talentforge');
+```
+
+### Step 4 — Groq API Key
+Open `api/generate_resume.php` and replace the API key:
+```php
+$apiKey = 'your_groq_api_key_here';
+```
+Get your free API key at: **https://console.groq.com/**
+
+### Step 5 — Uploads Folder Permissions
+Make sure the uploads folder is writable:
+```bash
+chmod 777 uploads/avatars/
+```
+On Windows (XAMPP) this is usually automatic.
+
+### Step 6 — Run the App
+Start Apache and MySQL from XAMPP/WAMP, then open:
+```
+http://localhost/talentforge/pages/explore.php
 ```
 
 ---
 
-## 🛠 Tech Stack
+##  Key Pages
 
-- **Backend**: PHP 8.1+ (native, PDO, cURL)
-- **Database**: MySQL 8 via XAMPP
-- **Frontend**: HTML5, CSS3 (Flexbox + Grid, CSS Custom Properties), Vanilla JS (ES2020)
-- **AI**: Google Gemini 1.5 Flash via REST API
-- **Fonts**: Space Grotesk + Inter (Google Fonts)
-- **PDF**: `window.print()` with print-specific CSS (zero dependencies)
+| URL | Description |
+|-----|-------------|
+| `/pages/register.php` | Create a new student account |
+| `/pages/login.php` | Login to your account |
+| `/pages/explore.php` | Browse all students & search by skill |
+| `/pages/profile.php?id=1` | View a student's public profile |
+| `/pages/edit_profile.php` | Edit your profile, skills & projects |
+| `/pages/messages.php?to=2` | Message a specific student |
+
+---
+
+##  AI Resume Generation
+
+The resume generator uses **Groq's LLaMA 3.3 70B** model to convert your project descriptions into professional resume bullet points.
+
+**How it works:**
+1. Click **" Generate AI Resume"** on your profile page
+2. The app sends each project title + description to Groq API
+3. Groq returns 2 professional bullet points per project
+4. A formatted resume is rendered in a modal
+5. Click **" Print / Save as PDF"** to export
+
+**Generated bullets are cached** in the database (`AIBullets` column) so the API is only called once per project.
+
+---
+
+##  Messaging System
+
+- Sidebar shows all conversation partners sorted by latest message
+- Unread message count shown as badge in navbar
+- Messages marked as read automatically when thread is opened
+- `Ctrl + Enter` keyboard shortcut to send messages quickly
+
+---
+
+##  Theme & Design
+
+- **Color Scheme:** White background + Fiverr-green (`#1dbf73`) accents
+- **Typography:** Space Grotesk (headings) + Inter (body)
+- **Design tokens** all defined as CSS variables in `style.css` `:root`
+- To change the accent color, update only `--clr-indigo` in `:root`
+
+---
+
+##  Security Notes
+
+- All user input sanitized with `htmlspecialchars()` via `h()` helper
+- Passwords hashed with `password_hash()` / `password_verify()`
+- Session-based authentication with `requireLogin()` guard
+- Users can only generate/edit their own resume (ID check in API)
+- File uploads restricted to image types only (jpg, jpeg, png, webp)
+
+---
+
+##  Dependencies
+
+All dependencies are CDN-based — no npm or composer required.
+
+- [Google Fonts — Inter + Space Grotesk](https://fonts.google.com/)
+- [Groq API](https://console.groq.com/) — LLaMA 3.3 70B model
+
+---
+
+##  Deployment (Live Server)
+
+1. Upload all files to your hosting via FTP/cPanel
+2. Create MySQL database and import schema
+3. Update `BASE_URL` in `db.php` to your live domain:
+```php
+define('BASE_URL', 'https://yourdomain.com/talentforge');
+```
+4. Set `uploads/avatars/` folder permission to `755` or `777`
+5. Make sure `allow_url_fopen` and `curl` are enabled in PHP
+
+---
+
+##  Author
+
+Built as an AI Lab project — TalentForge connects university students and helps them land opportunities using AI-powered tools.
+
+---
+
+##  License
+
+MIT License — free to use, modify, and distribute.
